@@ -7,10 +7,15 @@ function App() {
   const [animationLock, setAnimationLock] = useState(false);
 
   const projects = [
-    { id: 'p1', url: './infinite-matter', title: 'Infinite Matter' },
-    { id: 'p2', url: './infinite-factory', title: 'Infinite Factory' },
-    { id: 'p3', url: './sand-timer', title: 'Sand Timer' },
-    { id: 'p4', url: './', title: 'This Website' },
+    // `preview` is a screenshot shown instead of a live iframe, for sites that
+    // don't allow being embedded on other domains.
+    { id: 'p1', url: 'https://www.beatlesleaderboard.com/', title: 'Beatles Leaderboard', preview: '/previews/beatles-leaderboard.png' },
+    { id: 'p2', url: 'https://thewishbish.com/', title: 'The Wish Bish', preview: '/previews/wish-bish.png' },
+    { id: 'p3', url: 'https://www.rareroomeast.com/', title: 'RAREROOM' },
+    { id: 'p4', url: 'https://www.kelsikee.com/', title: 'Kelsi Kee' },
+    { id: 'p5', url: 'https://pollishtheproject.com/', title: 'Pollish' },
+    { id: 'p6', url: './sand-timer', title: 'Sand Timer' },
+    { id: 'p7', url: './', title: 'This Website' },
   ];
 
   useEffect(() => {
@@ -43,6 +48,7 @@ function App() {
   // but for "This Website" (./home) it just stays put.
   const launchHref = currentUrl === './' ? '#' : currentUrl;
   const isThisSite = currentUrl === './';
+  const currentProject = projects.find(p => p.url === currentUrl);
 
   return (
     <div className="min-h-screen bg-theme-dark-2 font-mono text-theme-light overflow-x-hidden flex flex-col">
@@ -50,7 +56,6 @@ function App() {
         <p className="m-0 text-base font-bold">Caden Crowson</p>
         <div className="flex items-center gap-4 text-xs text-theme-dark-4">
           <a href="/about.html" className="hover:text-theme-light">About</a>
-          <a href="/privacy.html" className="hover:text-theme-light">Privacy</a>
           <a href="/contact.html" className="hover:text-theme-light">Contact</a>
         </div>
       </nav>
@@ -74,12 +79,20 @@ function App() {
                 `}
                 id="video-content"
               >
-                <iframe
-                  src={currentUrl}
-                  scrolling="no"
-                  className={`w-full h-full border-none blur-[0.6px] transition-opacity duration-500 ${isActive ? 'opacity-100' : 'opacity-0'}`}
-                  title="Project Showcase"
-                />
+                {currentProject?.preview ? (
+                  <img
+                    src={currentProject.preview}
+                    alt={`${currentProject.title} preview`}
+                    className={`w-full h-full object-cover object-top blur-[0.6px] transition-opacity duration-500 ${isActive ? 'opacity-100' : 'opacity-0'}`}
+                  />
+                ) : (
+                  <iframe
+                    src={currentUrl}
+                    scrolling="no"
+                    className={`w-full h-full border-none blur-[0.6px] transition-opacity duration-500 ${isActive ? 'opacity-100' : 'opacity-0'}`}
+                    title="Project Showcase"
+                  />
+                )}
 
                 {!isThisSite && (
                   <a
@@ -130,40 +143,43 @@ function App() {
         </div>
 
 
-        {/* --- TAPE RACK --- */}
+        {/* --- TAPE SHELF --- */}
         <div className="w-full flex flex-col items-center mt-10 pt-6">
             <div className="text-center mb-4">
                 <h3 className="text-xl font-bold text-theme-light animate-blink">MY CREATIONS</h3>
                 <p className="text-xs text-theme-dark-4 tracking-wider mt-1">CLICK A TAPE TO INSERT</p>
             </div>
 
-            <div className="flex justify-center items-center gap-4 md:gap-8 w-full px-4 pt-8 pb-4 overflow-x-auto no-scrollbar">
-            {projects.map((project) => {
-                const isSelected = currentUrl === project.url;
-                const isCurrentlyInserting = insertingTape && insertingTape.id === project.id;
+            <div className="tape-shelf w-[95vw] max-w-4xl">
+              <div className="tape-shelf-back flex justify-start md:justify-center items-end gap-2 md:gap-3 px-6 pt-10 overflow-x-auto no-scrollbar">
+              {projects.map((project) => {
+                  const isSelected = currentUrl === project.url;
+                  const isCurrentlyInserting = insertingTape && insertingTape.id === project.id;
 
-                return (
-                <button
-                key={project.id}
-                onClick={() => handleTapeClick(project)}
-                disabled={animationLock}
-                title="Click to Insert Tape"
-                className={`
-                    group relative
-                    writing-sideways
-                    h-56 md:h-64 p-3 text-sm md:text-lg font-bold rounded-lg cursor-pointer overflow-hidden whitespace-nowrap
-                    transition-all duration-300 ease-out border-2
-                    ${isCurrentlyInserting ? 'opacity-0 scale-90' : 'opacity-100'}
-                    ${isSelected
-                    ? 'bg-theme-dark-3 text-theme-dark-1 border-theme-dark-4 shadow-[inset_0_0_15px_rgba(0,0,0,0.5)] translate-y-2'
-                    : 'bg-theme-dark-1 text-theme-dark-4 border-theme-dark-2 hover:-translate-y-4 hover:bg-theme-dark-2 hover:text-theme-light hover:shadow-[0_10px_15px_rgba(0,0,0,0.5)] hover:border-theme-light'}
-                `}
-                >
-                <div className="w-full h-full flex items-center justify-center">
-                    {project.title}
-                </div>
-                </button>
-            )})}
+                  return (
+                  <button
+                  key={project.id}
+                  onClick={() => handleTapeClick(project)}
+                  disabled={animationLock}
+                  title="Click to Insert Tape"
+                  className={`
+                      vhs-spine group relative shrink-0
+                      writing-sideways
+                      h-52 md:h-60 w-14 md:w-20 text-xs md:text-base font-bold rounded-t-sm cursor-pointer overflow-hidden whitespace-nowrap
+                      transition-all duration-300 ease-out border-x-2 border-t-2
+                      ${isCurrentlyInserting ? 'opacity-0' : 'opacity-100'}
+                      ${isSelected
+                      ? 'bg-theme-dark-3 text-theme-light border-theme-dark-4'
+                      : 'bg-theme-dark-1 text-theme-dark-4 border-theme-dark-2 hover:-translate-y-3 hover:text-theme-light hover:border-theme-light'}
+                  `}
+                  >
+                  <div className="vhs-label w-full h-full flex items-center justify-center">
+                      {project.title}
+                  </div>
+                  </button>
+              )})}
+              </div>
+              <div className="tape-shelf-board"></div>
             </div>
         </div>
       </div>
